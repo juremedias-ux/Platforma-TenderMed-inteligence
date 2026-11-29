@@ -442,13 +442,14 @@ When the privacy notice changes, bump `privacyNoticeVersion` in `src/lib/config/
 
 Invitation-only application under `/app`, in the same Next.js project and Supabase database as the website.
 
-| Area                                                        | Where                                                              |
-| ----------------------------------------------------------- | ------------------------------------------------------------------ |
-| Plan and decisions                                          | [docs/platform-plan.md](docs/platform-plan.md)                     |
-| Status per module and per phase                             | [docs/implementation-progress.md](docs/implementation-progress.md) |
-| Roles and enforcement points                                | [docs/permission-matrix.md](docs/permission-matrix.md)             |
-| Security model and known limitations                        | [docs/security-model.md](docs/security-model.md)                   |
-| Setup, first organization, acceptance checklist (Slovenian) | [docs/pilot-runbook.md](docs/pilot-runbook.md)                     |
+| Area                                                        | Where                                                                |
+| ----------------------------------------------------------- | -------------------------------------------------------------------- |
+| Plan and decisions                                          | [docs/platform-plan.md](docs/platform-plan.md)                       |
+| Status per module and per phase                             | [docs/implementation-progress.md](docs/implementation-progress.md)   |
+| Roles and enforcement points                                | [docs/permission-matrix.md](docs/permission-matrix.md)               |
+| Security model and known limitations                        | [docs/security-model.md](docs/security-model.md)                     |
+| Setup, first organization, acceptance checklist (Slovenian) | [docs/pilot-runbook.md](docs/pilot-runbook.md)                       |
+| Enhancement plan for the service process (Slovenian)        | [docs/nacrt-nadgradnje-servisa.md](docs/nacrt-nadgradnje-servisa.md) |
 
 Routes: `/prijava`, `/pozabljeno-geslo`, `/ponastavitev-gesla`, `/povabilo/[token]`, `/auth/callback`, `/app` (organization choice), `/app/[organizationId]/{pregled,oprema,oprema/[equipmentId],oprema/uvoz,servisi,servisi/[requestId],koledar,katalog,katalog/povprasevanja,priporocila,obvestila,nastavitve}`, `/app/servisne-naloge` and `/app/servisne-naloge/[requestId]` (external technicians), `/app/dokumenti/[documentId]` (download), `/api/cron/notifications` (daily job).
 
