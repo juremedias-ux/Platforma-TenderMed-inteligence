@@ -19,28 +19,30 @@ vse deluje.
 
 ## 1. Uveljavitev migracij v Supabase
 
-Migracije so v mapi `supabase/migrations/`. Uveljavite jih **enkrat in po vrsti**.
+Migracije ustvarijo tabele, pravila dostopa in funkcije platforme v vaši bazi. Za lažjo uveljavitev so vse migracije
+platforme združene v eno datoteko, ki se izvede v eni transakciji: če kar koli ne uspe, se ne spremeni nič.
 
 1. Odprite <https://supabase.com/dashboard> → projekt `tendermed-web` → **SQL Editor** → **New query**.
-2. Prvi dve migraciji spletne strani sta že uveljavljeni, če obrazec za pilot na spletni strani deluje
-   (`20261108120000_inquiries.sql`, `20261109120000_email_only_pilot_signup.sql`). Teh ne poganjajte znova.
-3. Za vsako od naslednjih datotek odprite datoteko na GitHubu (veja `claude/nice-hamilton-ydnbp2` ali `main` po
-   združitvi), kliknite **Raw**, kopirajte celotno vsebino v SQL Editor in kliknite **Run**. Počakajte na
-   »Success«, preden nadaljujete:
-   1. `20261110120000_platform_foundation.sql`
-   2. `20261110120100_equipment.sql`
-   3. `20261110120200_service_collaboration.sql`
-   4. `20261110120300_documents.sql`
-   5. `20261110120400_notifications.sql`
-   6. `20261110120500_catalog.sql`
-   7. `20261110120600_hardening.sql`
-4. Če kateri korak javi napako, se ustavite in ne nadaljujte z naslednjo datoteko. Sporočite besedilo napake
-   (brez ključev).
-5. Preverite: **Storage** mora prikazati zasebno vedro `documents`; **Table Editor** mora prikazati tabele, kot so
-   `organizations`, `equipment`, `service_requests`.
+2. **Preverite stanje (samo branje):** na GitHubu odprite
+   [`supabase/pilot/preveri-stanje.sql`](../supabase/pilot/preveri-stanje.sql), kliknite **Raw**, kopirajte vsebino
+   v SQL Editor in kliknite **Run**.
+   - Obe vrstici »Spletna stran« morata imeti »uveljavljeno«. Če katera »manjka«, najprej na enak način zaženite
+     manjkajočo datoteko iz `supabase/migrations/` (`20261108120000_inquiries.sql`, nato
+     `20261109120000_email_only_pilot_signup.sql`).
+   - Če imajo vrstice »Platforma« že »uveljavljeno«, je korak 1 opravljen.
+3. **Uveljavite platformo:** v novem oknu poizvedbe prilepite celotno vsebino
+   [`supabase/pilot/platforma-migracije.sql`](../supabase/pilot/platforma-migracije.sql) (GitHub → **Raw** → izberi vse
+   → kopiraj) in kliknite **Run**.
+4. **Rezultat:** na koncu se izpiše preglednica s petimi preverjanji. Vse morajo imeti »OK«.
+   - Sporočilo »Migracije platforme so v tej bazi že uveljavljene« pomeni, da je bilo to že narejeno; nič se ni
+     spremenilo.
+   - Pri drugi napaki se ni spremenilo nič. Sporočite besedilo napake (brez ključev).
+5. Ponovno zaženite `preveri-stanje.sql`: vse vrstice morajo imeti »uveljavljeno«. V **Storage** je zasebno vedro
+   `documents`.
 
-Alternativa za tehnične uporabnike: Supabase CLI (`npx supabase link --project-ref <ref>` in
-`npx supabase db push`).
+Datoteka `platforma-migracije.sql` je ustvarjena iz datotek v `supabase/migrations/` z ukazom
+`node scripts/build-pilot-sql.mjs`; test v `tests/unit/pilot-sql.test.ts` preverja, da je z njimi usklajena.
+Alternativa za tehnične uporabnike: Supabase CLI (`npx supabase link --project-ref <ref>` in `npx supabase db push`).
 
 ## 2. Nastavitve prijave v Supabase (Authentication)
 

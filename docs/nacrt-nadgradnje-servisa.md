@@ -91,8 +91,8 @@ najmanjšem tveganju, ker obstoječih zahtevkov in statusov ne spreminja.
 | P6  | Podatki o pacientih | Platforma ni namenjena podatkom o pacientih. Obrazci in e-pošta opozarjajo, naj jih uporabniki ne vpisujejo.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | obstoječe načelo      |
 | P7  | Obstoječi statusi   | Statusi servisnih zahtevkov (`novo` … `zakljuceno`, `preklicano`) ostanejo nespremenjeni. Statusi prijav okvar so nova, ločena entiteta.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | predlog               |
 | P8  | Infrastruktura      | Supabase (PostgreSQL, Auth, Storage) in Vercel ostaneta. Na paketu Vercel Hobby se načrtovano opravilo izvede enkrat na dan, zato pogostejši opomniki zahtevajo `pg_cron` v Supabase ali višji paket Vercel.                                                                                                                                                                                                                                                                                                                                                                                                                                               | obstoječe stanje      |
-| P9  | Pilotne stranke     | Pilotne stranke so podjetja z opisom iz P4 (uvoz izdelkov na podlagi razpisov in lasten servis).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | vaš odgovor (29. 11.) |
-| P10 | Pošiljanje e-pošte  | Podjetje že ima domeno, povezano s Supabase. Potrditve prijav in obvestila se pošiljajo z vaše domene; ponudnika pošiljanja je treba še potrditi (poglavje 16).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | vaš odgovor (29. 11.) |
+| P9  | Pilotne stranke     | Pilotni stranki sta podjetji z opisom iz P4. V dokumentaciji ju imenujemo z naključnima imenoma »Pilotno podjetje Alfa« in »Pilotno podjetje Beta«.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | vaš odgovor (29. 11.) |
+| P10 | Pošiljanje e-pošte  | Platforma zaenkrat ne pošilja e-pošte. Potrditve prijav in obvestila so prikazani na zaslonu in v obvestilih v aplikaciji; prijavitelj brez računa dobi povezavo za sledenje na zaslonu (lahko jo shrani ali natisne). Pošiljanje se vklopi pozneje z nastavitvijo ponudnika (čakalna vrsta e-pošte je že pripravljena).                                                                                                                                                                                                                                                                                                                                   | vaš odgovor (29. 11.) |
 | P11 | Hramba prijav       | Prijave okvar se hranijo neomejeno. Osebni kontaktni podatki prijaviteljev se po zaprtju primera in dogovorjenem obdobju anonimizirajo (poglavje 6.9).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | vaš odgovor (29. 11.) |
 | P12 | Razpisi             | Iskanje izdelkov na podlagi razpisov ni del tega načrta. Analitika zanesljivosti (faza 7) je pripravljena tako, da jo bo mogoče povezati z modulom razpisov, ko bo načrtovan.                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | predlog               |
 
@@ -351,8 +351,9 @@ delom (faza 4), garancijskim primerom (faza 4) in komunikacijo s proizvajalcem (
 > {ime podjetja}
 
 Pričakovan odziv se izračuna iz roka odziva za prioriteto (faza 4). Do faze 4 se prikaže besedilo, ki ga nastavi
-podjetje (npr. »Odzvali se bomo v enem delovnem dnevu.«). E-pošta se pošlje, ko je pošiljanje nastavljeno;
-do takrat je potrditev prikazana na zaslonu in v obvestilih v aplikaciji.
+podjetje (npr. »Odzvali se bomo v enem delovnem dnevu.«). Platforma zaenkrat ne pošilja
+e-pošte (P10): potrditev s številko primera in povezavo za sledenje je prikazana na zaslonu (z gumboma »Kopiraj
+povezavo« in »Natisni«) in v obvestilih v aplikaciji. Besedilo sporočila zgoraj se uporabi, ko bo pošiljanje vklopljeno.
 
 **Koda QR na napravi**
 
@@ -1097,18 +1098,18 @@ Kazalniki se prikazujejo na nadzorni plošči vodje servisa in v mesečnem izvoz
 
 ## 16. Odločitve, ki jih potrebujem pred začetkom
 
-Odgovorjeno 29. 11. 2026: poslovni model (P4), pilotne stranke (P9), domena za pošiljanje (P10), hramba prijav (P11).
+Odgovorjeno 29. 11. 2026: poslovni model (P4), pilotne stranke (P9), pošiljanje e-pošte zaenkrat ne (P10), hramba prijav
+(P11), uveljavitev migracij obstoječe platforme v produkciji (dovoljeno; izvedete jo z eno datoteko po
+`docs/pilot-runbook.md`, korak 1).
 
 Odprto:
 
-1. **Imena pilotnih podjetij** in kontaktne osebe za razgovore (serviserji, vodja servisa, produktni vodja, osebje
-   1–2 njihovih strank).
-2. **Uveljavitev migracij v produkciji** (faza 0) po `docs/pilot-runbook.md`: zaženete jih sami ali to naredim jaz z
-   vašim dovoljenjem.
-3. **Ponudnik pošiljanja e-pošte** z vaše domene (npr. Resend ali drug ponudnik SMTP, ki je nastavljen v Supabase).
-4. **Roki odziva** po prioritetah (P1–P4) in delovni čas servisa.
-5. **Obdobje anonimizacije** kontaktnih podatkov prijaviteljev ter rok hrambe e-pošte in dokumentov (s pravnim
+1. **Kontaktne osebe** v pilotnih podjetjih Alfa in Beta za razgovore (serviserji, vodja servisa, produktni vodja,
+   osebje 1–2 njihovih strank).
+2. **Pošiljanje e-pošte** (pozneje): ponudnik in naslov pošiljatelja, ko ga boste želeli vklopiti.
+3. **Roki odziva** po prioritetah (P1–P4) in delovni čas servisa.
+4. **Obdobje anonimizacije** kontaktnih podatkov prijaviteljev ter rok hrambe e-pošte in dokumentov (s pravnim
    svetovalcem).
-6. **Modul razpisov:** ali naj pripravim ločen načrt za iskanje izdelkov na podlagi razpisov (P12).
-7. **Vrstni red faz:** ali potrjujete predlagani vrstni red (1 → 2 → 3 → 4 …) ali želite fazo 3 (stranke in
+5. **Modul razpisov:** ali naj pripravim ločen načrt za iskanje izdelkov na podlagi razpisov (P12).
+6. **Vrstni red faz:** ali potrjujete predlagani vrstni red (1 → 2 → 3 → 4 …) ali želite fazo 3 (stranke in
    nameščena oprema) pred fazo 2.
