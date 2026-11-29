@@ -1,6 +1,6 @@
 # Načrt nadgradnje servisne platforme TenderMed
 
-Stanje: predlog za odobritev · pripravljeno 29. 11. 2026 · velja za platformo pod `/app` v tem repozitoriju
+Stanje: predlog za odobritev · pripravljeno 29. 11. 2026, posodobljeno po vaših odgovorih · velja za platformo pod `/app` v tem repozitoriju
 (veja `main`, vključno z združenim PR #2).
 
 Dokument opisuje postopno nadgradnjo obstoječe platforme. Ne predlaga nove platforme: vse spremembe so dodane k
@@ -31,12 +31,17 @@ obstoječim modulom, podatkovnim strukturam in potekom dela ter jih je mogoče v
 
 ## 1. Povzetek
 
+**Komu je platforma namenjena:** podjetjem, ki na podlagi aktualnih javnih razpisov iščejo nove izdelke za uvoz in
+imajo lasten servis. Taka podjetja so tudi pilotne stranke. Nadgradnja povezuje njihov servis (prijave okvar,
+e-pošta, postopek, dokumentacija) s podatki o zanesljivosti in vrednosti modelov, ki podpirajo izbor izdelkov za uvoz
+in za ponudbe na razpisih.
+
 **Cilji nadgradnje**
 
 - krajši čas od prijave okvare do popravila;
 - pregled nad vsemi servisnimi primeri na enem mestu, vključno s komunikacijo;
 - enoten servisni postopek za vse serviserje;
-- zanesljivi podatki o okvarah, stroških in vrednosti posameznih modelov naprav.
+- zanesljivi podatki o okvarah, stroških in vrednosti posameznih modelov naprav kot podlaga za izbor izdelkov.
 
 **Kaj platforma že ima** (podrobno v poglavju 3): register opreme z lokacijami in servisnimi načrti, servisne
 zahtevke s statusi, termini, sporočili in zapisi o izvedbi, zunanje serviserje z dostopom do posameznega zahtevka,
@@ -59,14 +64,14 @@ uvoz in izvoz opreme v CSV.
 | 0    | Priprava: zagon obstoječega pilota, izhodiščne meritve, jezikovni katalog, zastavice funkcij                 | 1–1,5 tedna |
 | 1    | Prijava okvar (obrazec, številka primera, statusi, fotografije in video, sledenje, koda QR), modeli naprav   | 5–6 tednov  |
 | 2    | E-pošta pri servisnih nalogah (ročni uvoz, kategorije, samodejno ujemanje, zgodovina komunikacije)           | 3–4 tedne   |
-| 3    | Servisno podjetje, stranke in nove vloge (serviser, končni uporabnik, vodja servisa, produktni vodja)        | 4–5 tednov  |
+| 3    | Stranke in nameščena oprema, nove vloge (serviser, končni uporabnik, vodja servisa, produktni vodja)         | 3–4 tedne   |
 | 4    | Hitrejši tok: ocena nujnosti, dodelitev, roki odziva, nadzorna plošča, opomniki, rezervni deli, čas, iskanje | 5–6 tednov  |
 | 5    | Vodeni servisni potek, znane napake, interna vprašanja, servisno poročilo v PDF                              | 4–5 tednov  |
 | 6    | Knjižnica navodil in videov s predlogi v nalogi                                                              | 3–4 tedne   |
 | 7    | Analitika zanesljivosti in kazalnik »vrednost za denar«, izvozi v Excel in PDF                               | 4–5 tednov  |
 | 8    | Dostop proizvajalcev in dobaviteljev, povezava z nabiralnikom (ko bo odločena), dodatni jeziki               | 2–4 tedne   |
 
-Skupaj približno 31–41 tednov dela enega razvijalca. Faze 2, 6 in 7 je mogoče delno izvajati vzporedno, če sodeluje
+Skupaj približno 30–40 tednov dela enega razvijalca. Faze 2, 6 in 7 je mogoče delno izvajati vzporedno, če sodeluje
 več razvijalcev. Ocene ne vključujejo priprave vsebin (navodila, videi, znane napake), ki jo opravijo produktni vodje.
 
 **Prvi korak:** faza 0 in faza 1. Faza 1 ima največji neposredni učinek (hitrejša in popolnejša prijava okvar) ob
@@ -76,16 +81,20 @@ najmanjšem tveganju, ker obstoječih zahtevkov in statusov ne spreminja.
 
 ## 2. Predpostavke in odločitve
 
-| #   | Tema                | Predpostavka ali odločitev                                                                                                                                                                                                                                                                                                  | Vir                                          |
-| --- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| P1  | Platforma           | Nadgradi se platforma TenderMed pod `/app` (ta repozitorij).                                                                                                                                                                                                                                                                | vaša izbira                                  |
-| P2  | Jezik               | Celoten načrt in vsa besedila za uporabnike so v slovenščini. Imena tabel, polj in funkcij ostanejo v programski obliki (angleško), ker so del kode.                                                                                                                                                                        | vaša izbira                                  |
-| P3  | E-pošta             | Povezave z nabiralnikom zaenkrat ni. Faza 2 temelji na ročnem uvozu sporočil (`.eml`, `.msg`, prilepljeno besedilo). Posredovanje na servisni naslov in povezava z nabiralnikom sta predvideni pozneje (faza 8).                                                                                                            | vaša izbira                                  |
-| P4  | Poslovni model      | Platformo uporablja servisno podjetje (npr. Tender Med d.o.o.), ki servisira opremo strank (bolnišnice, zdravstveni domovi, fizioterapije). Stranke so lahko aktivne uporabnice platforme ali pa jih servisno podjetje vodi samo. Zdravstvene ustanove z lastnim servisom lahko platformo še naprej uporabljajo kot doslej. | predpostavka — prosim potrdite (poglavje 16) |
-| P5  | Klinične odločitve  | Platforma ne daje kliničnih priporočil in ne nadomešča postopkov ustanove. Opozorila o varnosti uporabe so organizacijska.                                                                                                                                                                                                  | obstoječe načelo                             |
-| P6  | Podatki o pacientih | Platforma ni namenjena podatkom o pacientih. Obrazci in e-pošta opozarjajo, naj jih uporabniki ne vpisujejo.                                                                                                                                                                                                                | obstoječe načelo                             |
-| P7  | Obstoječi statusi   | Statusi servisnih zahtevkov (`novo` … `zakljuceno`, `preklicano`) ostanejo nespremenjeni. Statusi prijav okvar so nova, ločena entiteta.                                                                                                                                                                                    | predlog                                      |
-| P8  | Infrastruktura      | Supabase (PostgreSQL, Auth, Storage) in Vercel ostaneta. Na paketu Vercel Hobby se načrtovano opravilo izvede enkrat na dan, zato pogostejši opomniki zahtevajo `pg_cron` v Supabase ali višji paket Vercel.                                                                                                                | obstoječe stanje                             |
+| #   | Tema                | Predpostavka ali odločitev                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Vir                   |
+| --- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| P1  | Platforma           | Nadgradi se platforma TenderMed pod `/app` (ta repozitorij).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | vaša izbira           |
+| P2  | Jezik               | Celoten načrt in vsa besedila za uporabnike so v slovenščini. Imena tabel, polj in funkcij ostanejo v programski obliki (angleško), ker so del kode.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | vaša izbira           |
+| P3  | E-pošta             | Povezave z nabiralnikom zaenkrat ni. Faza 2 temelji na ročnem uvozu sporočil (`.eml`, `.msg`, prilepljeno besedilo). Posredovanje na servisni naslov in povezava z nabiralnikom sta predvideni pozneje (faza 8).                                                                                                                                                                                                                                                                                                                                                                                                                                           | vaša izbira           |
+| P4  | Poslovni model      | Platformo uporabljajo podjetja, ki na podlagi aktualnih javnih razpisov iščejo nove izdelke za uvoz in imajo lasten servis. Vsako podjetje je ena organizacija na platformi; vodstvo, produktni vodje, prodaja in serviserji so njeni člani. Stranke podjetja (bolnišnice, zdravstveni domovi, fizioterapije, zasebne ambulante), pri katerih je nameščena prodana ali servisirana oprema, so zapisi znotraj organizacije podjetja. Osebje strank prijavlja okvare prek kode QR, spletnega obrazca ali e-pošte, po želji z računom z omejenim dostopom. Zdravstvene ustanove, ki platformo uporabljajo za lastno opremo, jo uporabljajo naprej kot doslej. | vaš odgovor (29. 11.) |
+| P5  | Klinične odločitve  | Platforma ne daje kliničnih priporočil in ne nadomešča postopkov ustanove. Opozorila o varnosti uporabe so organizacijska.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | obstoječe načelo      |
+| P6  | Podatki o pacientih | Platforma ni namenjena podatkom o pacientih. Obrazci in e-pošta opozarjajo, naj jih uporabniki ne vpisujejo.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | obstoječe načelo      |
+| P7  | Obstoječi statusi   | Statusi servisnih zahtevkov (`novo` … `zakljuceno`, `preklicano`) ostanejo nespremenjeni. Statusi prijav okvar so nova, ločena entiteta.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | predlog               |
+| P8  | Infrastruktura      | Supabase (PostgreSQL, Auth, Storage) in Vercel ostaneta. Na paketu Vercel Hobby se načrtovano opravilo izvede enkrat na dan, zato pogostejši opomniki zahtevajo `pg_cron` v Supabase ali višji paket Vercel.                                                                                                                                                                                                                                                                                                                                                                                                                                               | obstoječe stanje      |
+| P9  | Pilotne stranke     | Pilotne stranke so podjetja z opisom iz P4 (uvoz izdelkov na podlagi razpisov in lasten servis).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | vaš odgovor (29. 11.) |
+| P10 | Pošiljanje e-pošte  | Podjetje že ima domeno, povezano s Supabase. Potrditve prijav in obvestila se pošiljajo z vaše domene; ponudnika pošiljanja je treba še potrditi (poglavje 16).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | vaš odgovor (29. 11.) |
+| P11 | Hramba prijav       | Prijave okvar se hranijo neomejeno. Osebni kontaktni podatki prijaviteljev se po zaprtju primera in dogovorjenem obdobju anonimizirajo (poglavje 6.9).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | vaš odgovor (29. 11.) |
+| P12 | Razpisi             | Iskanje izdelkov na podlagi razpisov ni del tega načrta. Analitika zanesljivosti (faza 7) je pripravljena tako, da jo bo mogoče povezati z modulom razpisov, ko bo načrtovan.                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | predlog               |
 
 ---
 
@@ -159,20 +168,20 @@ katalogni izdelki dobaviteljev vrste »rezervni del«.
 
 ### 3.6 Vrzeli glede na zahteve
 
-| Področje               | Trenutno stanje                                                                                   | Vrzel                                                                                                                                                                                                                                                                                                        |
-| ---------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Prijava okvare         | Zahtevek odpre samo lastnik, skrbnik ali upravljavec opreme. Polja: vrsta, naslov, opis, nujnost. | Ni obrazca za končnega uporabnika, kode QR, javnega obrazca, prijave po e-pošti. Ni strukturiranih polj (kdaj se pojavi, vpliv, varnost). Fotografije šele po odprtju zahtevka; video ni dovoljen. Ni enolične številke primera za komunikacijo navzven, ni zaznavanja podvojenih in ponavljajočih se okvar. |
-| E-pošta                | Samo odhodna obvestila.                                                                           | Prejeta e-pošta se ne shranjuje, ne povezuje in ne razvršča.                                                                                                                                                                                                                                                 |
-| Servisna dokumentacija | Izvedba = datum, izid, prosto besedilo; dokumenti posebej.                                        | Ni korakov, porabljenih delov, časa, končne diagnoze, vzroka, servisnega poročila v PDF.                                                                                                                                                                                                                     |
-| Rezervni deli          | Samo katalog dobaviteljev.                                                                        | Ni seznama delov podjetja, porabe, cen, stanja naročila in dobavnih rokov.                                                                                                                                                                                                                                   |
-| Analitika              | Števci na pregledu.                                                                               | Ni šifranta modelov (prosto besedilo), stroškov, nabavnih cen, ocen zadovoljstva, primerjav.                                                                                                                                                                                                                 |
-| Vloge                  | Štiri vloge organizacije + zunanji serviser na zahtevek.                                          | Ni končnega uporabnika (prijavitelja), serviserja kot člana servisnega podjetja, produktnega vodje, vodje servisa s KPI. Proizvajalec je samo dobavitelj v katalogu.                                                                                                                                         |
-| Servisno podjetje      | Serviser dobi dostop zahtevek za zahtevkom prek povabila.                                         | Ni pogodbenega razmerja med servisnim podjetjem in stranko, ki bi serviserjem dalo dostop do vseh nalog stranke.                                                                                                                                                                                             |
-| Hitrost obdelave       | Nujnost »običajna/nujno«; dnevni opomniki o rokih.                                                | Ni ocene nujnosti, samodejne dodelitve, rokov odziva, nadzorne plošče serviserja, opomnikov za neposodobljene primere.                                                                                                                                                                                       |
-| Navodila in videi      | Dokumenti pri napravi.                                                                            | Ni knjižnice po modelih, videov, predlogov v nalogi, ocen koristnosti.                                                                                                                                                                                                                                       |
-| Iskanje                | Iskanje po seznamu opreme, zahtevkov in kataloga.                                                 | Ni skupnega iskanja po napravah, serijskih številkah, strankah, nalogah, prijavah in e-pošti.                                                                                                                                                                                                                |
-| Izvozi                 | CSV opreme.                                                                                       | Ni izvoza v Excel in PDF za naloge, prijave, poročila in analitiko.                                                                                                                                                                                                                                          |
-| Jeziki                 | Slovenščina v komponentah.                                                                        | Ni kataloga besedil za poznejše jezike.                                                                                                                                                                                                                                                                      |
+| Področje                    | Trenutno stanje                                                                                   | Vrzel                                                                                                                                                                                                                                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Prijava okvare              | Zahtevek odpre samo lastnik, skrbnik ali upravljavec opreme. Polja: vrsta, naslov, opis, nujnost. | Ni obrazca za končnega uporabnika, kode QR, javnega obrazca, prijave po e-pošti. Ni strukturiranih polj (kdaj se pojavi, vpliv, varnost). Fotografije šele po odprtju zahtevka; video ni dovoljen. Ni enolične številke primera za komunikacijo navzven, ni zaznavanja podvojenih in ponavljajočih se okvar. |
+| E-pošta                     | Samo odhodna obvestila.                                                                           | Prejeta e-pošta se ne shranjuje, ne povezuje in ne razvršča.                                                                                                                                                                                                                                                 |
+| Servisna dokumentacija      | Izvedba = datum, izid, prosto besedilo; dokumenti posebej.                                        | Ni korakov, porabljenih delov, časa, končne diagnoze, vzroka, servisnega poročila v PDF.                                                                                                                                                                                                                     |
+| Rezervni deli               | Samo katalog dobaviteljev.                                                                        | Ni seznama delov podjetja, porabe, cen, stanja naročila in dobavnih rokov.                                                                                                                                                                                                                                   |
+| Analitika                   | Števci na pregledu.                                                                               | Ni šifranta modelov (prosto besedilo), stroškov, nabavnih cen, ocen zadovoljstva, primerjav.                                                                                                                                                                                                                 |
+| Vloge                       | Štiri vloge organizacije + zunanji serviser na zahtevek.                                          | Ni končnega uporabnika (prijavitelja pri stranki), serviserja kot člana podjetja, produktnega vodje, vodje servisa s KPI. Proizvajalec je samo dobavitelj v katalogu.                                                                                                                                        |
+| Stranke in nameščena oprema | Oprema je vedno last organizacije, ki jo vnese; stranke podjetja niso posebna entiteta.           | Podjetje ne more voditi nameščene opreme pri več strankah z ločenimi lokacijami, kontakti in dostopom osebja strank.                                                                                                                                                                                         |
+| Hitrost obdelave            | Nujnost »običajna/nujno«; dnevni opomniki o rokih.                                                | Ni ocene nujnosti, samodejne dodelitve, rokov odziva, nadzorne plošče serviserja, opomnikov za neposodobljene primere.                                                                                                                                                                                       |
+| Navodila in videi           | Dokumenti pri napravi.                                                                            | Ni knjižnice po modelih, videov, predlogov v nalogi, ocen koristnosti.                                                                                                                                                                                                                                       |
+| Iskanje                     | Iskanje po seznamu opreme, zahtevkov in kataloga.                                                 | Ni skupnega iskanja po napravah, serijskih številkah, strankah, nalogah, prijavah in e-pošti.                                                                                                                                                                                                                |
+| Izvozi                      | CSV opreme.                                                                                       | Ni izvoza v Excel in PDF za naloge, prijave, poročila in analitiko.                                                                                                                                                                                                                                          |
+| Jeziki                      | Slovenščina v komponentah.                                                                        | Ni kataloga besedil za poznejše jezike.                                                                                                                                                                                                                                                                      |
 
 ### 3.7 Kje je mogoče dodajati brez motenj
 
@@ -218,7 +227,7 @@ Razvrstitev upošteva učinek na cilje, tveganje za obstoječe uporabnike in odv
 | 4        | Šifrant proizvajalcev in modelov naprav, povezava obstoječe opreme   | 1    | velik (osnova za analitiko) | nizko                               |
 | 5        | Zaznavanje podvojenih in ponavljajočih se okvar                      | 1    | srednji                     | nizko                               |
 | 6        | Zavihek »E-pošta«, ročni uvoz, kategorije, samodejno ujemanje        | 2    | velik                       | nizko                               |
-| 7        | Servisno podjetje, stranke, pogodbeni dostop, vloge                  | 3    | zelo velik (pogoj za 8–11)  | srednje (dovoljenja)                |
+| 7        | Stranke in nameščena oprema, vloge                                   | 3    | zelo velik (pogoj za 8–11)  | srednje (dovoljenja)                |
 | 8        | Ocena nujnosti, kategorija, dodelitev serviserju, roki odziva        | 4    | zelo velik                  | srednje                             |
 | 9        | Nadzorna plošča serviserja, opomniki za neposodobljene primere       | 4    | velik                       | nizko                               |
 | 10       | Rezervni deli: poraba, cene, stanje naročila, dobavni roki; čas dela | 4    | velik                       | nizko                               |
@@ -339,10 +348,10 @@ delom (faza 4), garancijskim primerom (faza 4) in komunikacijo s proizvajalcem (
 > Če obstaja sum, da je uporaba naprave nevarna, naprave ne uporabljajte in ravnajte po postopku vaše ustanove.
 >
 > Lep pozdrav,
-> {ime servisnega podjetja}
+> {ime podjetja}
 
 Pričakovan odziv se izračuna iz roka odziva za prioriteto (faza 4). Do faze 4 se prikaže besedilo, ki ga nastavi
-servisno podjetje (npr. »Odzvali se bomo v enem delovnem dnevu.«). E-pošta se pošlje, ko je pošiljanje nastavljeno;
+podjetje (npr. »Odzvali se bomo v enem delovnem dnevu.«). E-pošta se pošlje, ko je pošiljanje nastavljeno;
 do takrat je potrditev prikazana na zaslonu in v obvestilih v aplikaciji.
 
 **Koda QR na napravi**
@@ -421,21 +430,23 @@ o pacientih.«; dostop imajo samo člani z dovoljenjem za nalogo; rok hrambe po 
 - Sporočilo s številko primera v zadevi se poveže brez posredovanja uporabnika.
 - Serviser na zavihku naprave vidi vsa sporočila, povezana z napravo in njenimi nalogami, kronološko.
 
-### 6.3 Modul M3 — Servisno podjetje, stranke in vloge (faza 3)
+### 6.3 Modul M3 — Stranke, nameščena oprema in vloge (faza 3)
 
-**Namen:** serviserji servisnega podjetja delajo z vsemi napravami in nalogami strank, s katerimi ima podjetje
-pogodbo, brez povabila za vsak zahtevek. Stranke vidijo samo svoje podatke.
+**Namen:** podjetje vodi nameščeno opremo pri vseh svojih strankah v eni organizaciji; serviserji podjetja delajo z
+vsemi nalogami brez povabila za vsak zahtevek; osebje stranke vidi samo opremo in prijave svoje ustanove.
 
-- **Pogodbeni dostop** (`service_contracts`): servisno podjetje ↔ stranka; obseg (vsa oprema, izbrane lokacije ali
-  kategorije), veljavnost, profil rokov odziva (faza 4), ali stranka vidi interne zapise. Pogodbo potrdi stranka
-  (če je aktivna uporabnica) ali jo ustvari servisno podjetje za stranko, ki jo vodi samo.
-- **Stranke, ki jih vodi servisno podjetje:** organizacija stranke brez lastnih uporabnikov. Podjetje vnaša opremo in
-  prijave v njenem imenu. Ko stranka sprejme povabilo, prevzame lastništvo; zgodovina ostane.
-- **Podatki o stranki:** vrsta stranke (bolnišnica, zdravstveni dom, fizioterapija, zasebna ambulanta, dom za
-  starejše, drugo), regija (statistične regije Slovenije), naslov, kontaktna oseba za servis.
+- **Stranke** (`customers`): naziv, vrsta stranke (bolnišnica, zdravstveni dom, fizioterapija, zasebna ambulanta, dom
+  za starejše, drugo), regija (statistične regije Slovenije), naslov, davčna številka, kontaktne osebe za servis.
+- **Nameščena oprema:** naprava v registru dobi stranko in lokacijo pri stranki (oddelek, prostor). Obstoječa oprema
+  brez stranke ostane oprema organizacije (npr. zdravstvena ustanova z lastnim servisom).
+- **Osebje stranke:** končni uporabnik dobi račun z dostopom samo do naprav in prijav svoje stranke (po želji samo
+  svojega oddelka). Za večino prijav računa ni treba: prijava prek kode QR ali spletnega obrazca.
 - **Nove vloge** (poglavje 8): Končni uporabnik, Serviser, Produktni vodja, Vodja servisa. Obstoječe vloge ostanejo.
-- **Omejitev po lokaciji** (neobvezno): končni uporabnik lahko vidi samo opremo svojega oddelka ali lokacije.
-- Obstoječi zunanji serviserji na zahtevek ostanejo za podizvajalce in posamezne primere.
+- **Zunanji serviserji na zahtevek** (obstoječa možnost) ostanejo za podizvajalce.
+- **Pogled stranke:** stran stranke z vso nameščeno opremo, odprtimi prijavami in nalogami, zgodovino servisa in
+  e-pošto; izvoz zgodovine za stranko (PDF).
+- **Povezava s prodajo in razpisi:** analitika zanesljivosti po modelih (faza 7) je dostopna produktnim vodjem in
+  vodstvu kot podlaga za izbor izdelkov za uvoz in za ponudbe na razpisih.
 
 ### 6.4 Modul M4 — Hitrejši tok od okvare do popravila (faza 4)
 
@@ -459,8 +470,8 @@ Drugo). Predlog po ključnih besedah v opisu in po znanih napakah modela; prikaz
 **Dodelitev serviserju:** pravila po regiji stranke, kategoriji naprave, usposobljenosti za model in trenutni
 obremenitvi (najmanj odprtih nalog). Vodja servisa lahko dodelitev spremeni; serviser dobi obvestilo.
 
-**Roki odziva (SLA):** profil po prioriteti (npr. P1: odziv 4 ure, P2: 1 delovni dan …; vrednosti nastavi podjetje
-oziroma pogodba). Prikaz preostalega časa na nalogi in nadzorni plošči; opozorilo pred iztekom in ob prekoračitvi.
+**Roki odziva (SLA):** profil po prioriteti (npr. P1: odziv 4 ure, P2: 1 delovni dan …; vrednosti nastavi podjetje,
+po potrebi posebej za stranko). Prikaz preostalega časa na nalogi in nadzorni plošči; opozorilo pred iztekom in ob prekoračitvi.
 
 **Nadzorna plošča serviserja** (podrobno v poglavju 9): Nujno · Moje odprte naloge · Čaka na rezervni del ·
 Brez posodobitve · Nevarna nadaljnja uporaba · Današnji termini. Vodja servisa vidi enako za vse serviserje in
@@ -593,14 +604,19 @@ vzdrževanja nad nastavljenim deležem nabavne cene). Pragove nastavi produktni 
 nadaljnjo uporabo« · »Priporočeno vzdrževanje« · »Razmislite o zamenjavi«, z navedbo podatkov in opombo »Predlog
 temelji na podatkih platforme; odločitev ostaja vaša.«
 
+**Izbor izdelkov za uvoz in razpise:** pri modelu je vidno, ali ga podjetje že prodaja ali servisira, koliko naprav
+je nameščenih, kakšni so kazalniki in opozorila. Produktni vodja lahko model označi »Primeren za ponudbe«,
+»Preveriti pred ponudbo« ali »Ni priporočljiv« z obrazložitvijo; oznaka je vidna pri pripravi ponudb in pozneje v
+modulu razpisov.
+
 **Primerjava:** do 4 modeli iste kategorije drug ob drugem (kazalniki, opozorila, število naprav in let uporabe).
 
 **Filtri:** obdobje, regija, vrsta stranke, proizvajalec, model, kategorija naprave.
 
 **Kdo vidi kaj**
 
-- Stranka: analitika lastne opreme.
-- Vodja servisa in produktni vodja: analitika vseh strank s pogodbo.
+- Končni uporabnik stranke: zgodovina okvar in popravil opreme svoje ustanove.
+- Vodja servisa, produktni vodja in vodstvo podjetja: analitika vseh strank podjetja.
 - Proizvajalec (faza 8): samo zbirni podatki za svoje modele, brez imen strank, in samo kadar skupina vsebuje
   vsaj 3 stranke in 5 naprav.
 
@@ -629,7 +645,13 @@ temelji na podatkih platforme; odločitev ostaja vaša.«
 | Varstvo podatkov (GDPR)             | evidenca obdelav, rok hrambe po vrsti podatkov (prijave, e-pošta, fotografije), izbris ali anonimizacija ob izteku, izvoz podatkov posameznika, pogodbe o obdelavi (Supabase, Vercel, ponudnik e-pošte in videa), regija hrambe v EU (preveriti v projektu Supabase), anonimizirana analitika za zunanje deležnike |
 | Postopna objava                     | zastavice funkcij po organizaciji                                                                                                                                                                                                                                                                                  |
 
-Rok hrambe za posamezne vrste podatkov določite skupaj s pravnim svetovalcem; platforma omogoča nastavitev in
+**Hramba prijav (vaša odločitev P11):** prijave okvar, njihove fotografije in povezane naloge se hranijo neomejeno,
+ker so podlaga za analitiko zanesljivosti. Splošna uredba o varstvu podatkov zahteva, da se osebni podatki ne hranijo
+dlje, kot je potrebno, zato načrt predlaga: ime, e-pošta in telefon prijavitelja brez računa se po zaprtju primera in
+dogovorjenem obdobju (predlog: 2 leti, potrdite s pravnim svetovalcem) samodejno anonimizirajo; tehnični del prijave
+ostane. Fotografije, na katerih so lahko osebe, se pred hrambo pregledajo ali obrežejo po navodilih podjetja.
+
+Rok hrambe za druge vrste podatkov (e-pošta, dokumenti) določite skupaj s pravnim svetovalcem; platforma omogoča nastavitev in
 samodejni izbris ali anonimizacijo.
 
 ---
@@ -654,7 +676,9 @@ dovoljenj v obstoječem testnem okolju (`npm run test:db`).
 | `email_messages`             | 2    | uvožena sporočila                 | `organization_id`, `message_id_header`, `from_address`, `to_addresses`, `cc_addresses`, `subject`, `sent_at`, `body_text`, `raw_storage_path`, `source` (`upload`, `paste`, `forward`, `mailbox`), `category`, `status`, `thread_key`, `uploaded_by`                                                                                                                                                                                                                                                                                                      |
 | `email_links`                | 2    | povezave sporočil                 | `email_id`, `entity_type` (`service_request`, `fault_report`, `equipment`, `warranty_case`, `part_order`), `entity_id`, `link_source` (`manual`, `auto`, `suggestion_accepted`), `matched_rule`, `matched_value`                                                                                                                                                                                                                                                                                                                                          |
 | `email_link_suggestions`     | 2    | predlogi povezav                  | `email_id`, `entity_type`, `entity_id`, `matched_rule`, `status` (`pending`, `accepted`, `rejected`)                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `service_contracts`          | 3    | pogodbeni dostop                  | `provider_organization_id`, `customer_organization_id`, `scope` (vsa oprema, lokacije, kategorije), `sla_profile_id`, `valid_from`, `valid_to`, `status`, `customer_sees_internal`                                                                                                                                                                                                                                                                                                                                                                        |
+| `customers`                  | 3    | stranke podjetja                  | `organization_id`, `name`, `customer_type`, `region`, `address`, `tax_number`, `notes`, `archived_at`                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `customer_contacts`          | 3    | kontaktne osebe strank            | `customer_id`, `full_name`, `email`, `phone`, `role_label` (osebni podatki: dostop po vlogah, izbris ob koncu sodelovanja)                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `product_assessments`        | 7    | oznake modelov za izbor izdelkov  | `organization_id`, `device_model_id`, `assessment` (`suitable_for_offers`, `check_before_offer`, `not_recommended`), `reason`, `assessed_by`, `assessed_at`                                                                                                                                                                                                                                                                                                                                                                                               |
 | `sla_profiles`               | 4    | roki odziva                       | `organization_id`, `priority`, `response_minutes`, `resolution_minutes`, `stale_after_minutes`, delovni čas                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `routing_rules`              | 4    | dodelitev                         | `organization_id`, pogoji (regija, kategorija, model), cilj (serviser ali skupina)                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `technician_skills`          | 4    | usposobljenost                    | `user_id`, `device_model_id` ali `category`, `level`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -682,13 +706,13 @@ dovoljenj v obstoječem testnem okolju (`npm run test:db`).
 
 | Tabela                     | Nova polja                                                                                                                                                                                                                                                                                 |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `organizations`            | `customer_type`, `region`, `address`, `managed_by_organization_id` (stranka, ki jo vodi servisno podjetje), `case_reference_prefix`                                                                                                                                                        |
-| `locations`                | `region`, `address`                                                                                                                                                                                                                                                                        |
-| `equipment`                | `device_model_id`, `device_model_series_id`, `purchase_price_eur`, `installed_on`, `criticality` (`low`, `medium`, `high`)                                                                                                                                                                 |
+| `organizations`            | `case_reference_prefix`                                                                                                                                                                                                                                                                    |
+| `locations`                | `customer_id` (lokacija pri stranki), `region`, `address`                                                                                                                                                                                                                                  |
+| `equipment`                | `customer_id`, `device_model_id`, `device_model_series_id`, `purchase_price_eur`, `installed_on`, `criticality` (`low`, `medium`, `high`)                                                                                                                                                  |
 | `service_requests`         | `case_reference` (S-…), `priority_level` (P1–P4, poleg obstoječega `priority`), `fault_category_id`, `assigned_technician_id`, `sla_response_due_at`, `sla_resolution_due_at`, `first_response_at`, `last_activity_at`, `final_diagnosis`, `root_cause`, `order_number`, `customer_rating` |
 | `completion_records`       | `labour_minutes`, `parts_cost_eur` (izračunano), `first_time_fix`                                                                                                                                                                                                                          |
 | `documents`                | `fault_report_id`, `email_id`, `knowledge_item_id`; dodatne vrste MIME za video in HEIC                                                                                                                                                                                                    |
-| `organization_memberships` | `location_ids` (neobvezna omejitev po lokacijah)                                                                                                                                                                                                                                           |
+| `organization_memberships` | `customer_id` (končni uporabnik stranke), `location_ids` (neobvezna omejitev po lokacijah)                                                                                                                                                                                                 |
 | `notifications`            | nove vrste (`fault_report`, `sla_warning`, `stale_case`, `email_suggestion`, `question_answer`)                                                                                                                                                                                            |
 
 Obstoječe polje `service_requests.priority` (`normal`, `urgent`) ostane zaradi združljivosti; novo polje
@@ -703,13 +727,14 @@ equipment 1─n fault_reports n─1 service_requests (servisna naloga)
 service_requests 1─n service_task_steps, part_orders, part_usages, time_entries, internal_questions, warranty_cases
 email_messages 1─n email_links ─> service_requests | fault_reports | equipment | warranty_cases | part_orders
 device_models 1─n known_faults, knowledge_targets, part_compatibility
-organizations (servisno podjetje) 1─n service_contracts n─1 organizations (stranka)
+organizations (podjetje) 1─n customers 1─n locations, equipment, customer_contacts
 ```
 
 ### 7.4 Dovoljenja v bazi (načelo)
 
-- Nova pomožna funkcija `private.can_service_customer(customer_org)` vrne `true` za člane servisnega podjetja z
-  aktivno pogodbo za to stranko (in v obsegu pogodbe). Uporabi se v pravilih RLS za opremo, naloge, prijave,
+- Člani podjetja z internimi vlogami vidijo vse stranke svoje organizacije (obstoječi `is_org_member`).
+- Nova pomožna funkcija `private.can_view_customer(customer_id)` vrne `true` za interne člane organizacije in za
+  končne uporabnike, katerih članstvo je vezano na to stranko. Uporabi se v pravilih RLS za opremo, naloge, prijave,
   dokumente in e-pošto, poleg obstoječih `is_org_member` in `can_view_request`.
 - Javni obrazec QR in stran za sledenje ne uporabljata neposrednega dostopa do tabel: vse gre prek strežniških
   funkcij, ki preverijo žeton in vrnejo samo dovoljene podatke.
@@ -721,40 +746,43 @@ organizations (servisno podjetje) 1─n service_contracts n─1 organizations (s
 
 ### 8.1 Pregled vlog
 
-| Vloga (prikaz v vmesniku)      | Programsko ime                                         | Organizacija      | Nova / obstoječa |
-| ------------------------------ | ------------------------------------------------------ | ----------------- | ---------------- |
-| Lastnik                        | `owner`                                                | vse               | obstoječa        |
-| Skrbnik                        | `admin`                                                | vse               | obstoječa        |
-| Upravljavec opreme             | `equipment_manager`                                    | stranka           | obstoječa        |
-| Pregledovalec                  | `viewer`                                               | vse               | obstoječa        |
-| Končni uporabnik               | `end_user`                                             | stranka           | nova             |
-| Serviser                       | `technician`                                           | servisno podjetje | nova             |
-| Produktni vodja                | `product_manager`                                      | servisno podjetje | nova             |
-| Vodja servisa                  | `service_manager`                                      | servisno podjetje | nova             |
-| Zunanji serviser (na zahtevek) | dodelitev                                              | –                 | obstoječa        |
-| Proizvajalec ali dobavitelj    | člani organizacije proizvajalca z dogovorom o deljenju | proizvajalec      | razširjena       |
+| Vloga (prikaz v vmesniku)      | Programsko ime                                         | Organizacija              | Nova / obstoječa |
+| ------------------------------ | ------------------------------------------------------ | ------------------------- | ---------------- |
+| Lastnik                        | `owner`                                                | vse                       | obstoječa        |
+| Skrbnik                        | `admin`                                                | vse                       | obstoječa        |
+| Upravljavec opreme             | `equipment_manager`                                    | podjetje ali ustanova     | obstoječa        |
+| Pregledovalec                  | `viewer`                                               | vse                       | obstoječa        |
+| Končni uporabnik               | `end_user` (članstvo vezano na stranko)                | podjetje (osebje stranke) | nova             |
+| Serviser                       | `technician`                                           | podjetje                  | nova             |
+| Produktni vodja                | `product_manager`                                      | podjetje                  | nova             |
+| Vodja servisa                  | `service_manager`                                      | podjetje                  | nova             |
+| Zunanji serviser (na zahtevek) | dodelitev                                              | –                         | obstoječa        |
+| Proizvajalec ali dobavitelj    | člani organizacije proizvajalca z dogovorom o deljenju | proizvajalec              | razširjena       |
 
 ### 8.2 Matrika dovoljenj (novi in spremenjeni moduli)
 
-Legenda: ✔ dovoljeno · (l) samo lastni zapisi · (p) v obsegu pogodbe · (z) zbirni podatki · — ni dovoljeno
+Legenda: ✔ dovoljeno · (l) samo lastni zapisi · (s) samo podatki lastne stranke · (z) zbirni podatki · — ni dovoljeno
 
-| Dejanje                                          | Končni uporabnik | Upravljavec opreme (stranka) | Serviser |   Produktni vodja    | Vodja servisa |    Proizvajalec     |
-| ------------------------------------------------ | :--------------: | :--------------------------: | :------: | :------------------: | :-----------: | :-----------------: |
-| Prijaviti okvaro                                 |        ✔         |              ✔               |  ✔ (p)   |          —           |     ✔ (p)     |          —          |
-| Videti svoje naprave                             |        ✔         |              ✔               |  ✔ (p)   |        ✔ (p)         |     ✔ (p)     |          —          |
-| Spremljati stanje prijave                        |       (l)        |              ✔               |  ✔ (p)   |          —           |     ✔ (p)     |          —          |
-| Oceniti rešitev                                  |       (l)        |              ✔               |    —     |          —           |       —       |          —          |
-| Triaža, potrditev, zavrnitev prijave             |        —         |              —               |  ✔ (p)   |          —           |     ✔ (p)     |          —          |
-| Voditi servisno nalogo, korake, diagnozo         |        —         |              —               |  ✔ (p)   |          —           |     ✔ (p)     |          —          |
-| Beležiti dele in čas                             |        —         |              —               |  ✔ (p)   |          —           |     ✔ (p)     |          —          |
-| E-pošta: nalaganje, povezovanje                  |        —         |          ✔ (lastna)          |  ✔ (p)   |          —           |     ✔ (p)     |          —          |
-| Uporabljati navodila in videe                    |        —         |     po vidnosti vsebine      |    ✔     |          ✔           |       ✔       |          —          |
-| Urejati šifrant modelov, znane napake, vsebine   |        —         |              —               | predlog  |          ✔           |       ✔       | predlog (biltenski) |
-| Analitika lastne opreme                          |        —         |              ✔               |    —     |          —           |       —       |          —          |
-| Analitika vseh strank, KPI, stroški, obremenitev |        —         |              —               |    —     | ✔ (brez obremenitve) |       ✔       |          —          |
-| Dodelitev nalog, pravila, roki odziva            |        —         |              —               |    —     |          —           |       ✔       |          —          |
-| Zbirna statistika okvar lastnih modelov          |        —         |              —               |    —     |          —           |       —       |         (z)         |
-| Garancijski primeri, poslani proizvajalcu        |        —         |              —               |  ✔ (p)   |          —           |     ✔ (p)     |     ✔ (poslani)     |
+| Dejanje                                        | Končni uporabnik (osebje stranke) | Serviser | Produktni vodja | Vodja servisa | Lastnik, skrbnik |   Proizvajalec    |
+| ---------------------------------------------- | :-------------------------------: | :------: | :-------------: | :-----------: | :--------------: | :---------------: |
+| Prijaviti okvaro                               |               ✔ (s)               |    ✔     |        —        |       ✔       |        ✔         |         —         |
+| Videti naprave                                 |               ✔ (s)               |    ✔     |        ✔        |       ✔       |        ✔         |         —         |
+| Spremljati stanje prijave                      |             ✔ (l, s)              |    ✔     |        —        |       ✔       |        ✔         |         —         |
+| Oceniti rešitev                                |               ✔ (l)               |    —     |        —        |       —       |        —         |         —         |
+| Triaža, potrditev, zavrnitev prijave           |                 —                 |    ✔     |        —        |       ✔       |        ✔         |         —         |
+| Voditi servisno nalogo, korake, diagnozo       |                 —                 |    ✔     |        —        |       ✔       |        ✔         |         —         |
+| Beležiti dele in čas                           |                 —                 |    ✔     |        —        |       ✔       |        ✔         |         —         |
+| E-pošta: nalaganje, povezovanje                |                 —                 |    ✔     |        —        |       ✔       |        ✔         |         —         |
+| Uporabljati navodila in videe                  |        po vidnosti vsebine        |    ✔     |        ✔        |       ✔       |        ✔         |         —         |
+| Urejati šifrant modelov, znane napake, vsebine |                 —                 | predlog  |        ✔        |       ✔       |        ✔         | predlog (bilteni) |
+| Urejati stranke in nameščeno opremo            |                 —                 |    ✔     |        —        |       ✔       |        ✔         |         —         |
+| Zgodovina okvar opreme lastne ustanove         |               ✔ (s)               |    —     |        —        |       —       |        —         |         —         |
+| Analitika vseh strank, KPI, stroški            |                 —                 |    —     |        ✔        |       ✔       |        ✔         |         —         |
+| Obremenitev serviserjev                        |                 —                 |    —     |        —        |       ✔       |        ✔         |         —         |
+| Oznake modelov za izbor izdelkov               |                 —                 |    —     |        ✔        |       —       |        ✔         |         —         |
+| Dodelitev nalog, pravila, roki odziva          |                 —                 |    —     |        —        |       ✔       |        ✔         |         —         |
+| Zbirna statistika okvar lastnih modelov        |                 —                 |    —     |        —        |       —       |        —         |        (z)        |
+| Garancijski primeri, poslani proizvajalcu      |                 —                 |    ✔     |        —        |       ✔       |        ✔         |    ✔ (poslani)    |
 
 Obstoječe vloge obdržijo vse sedanje pravice (glej `docs/permission-matrix.md`). Vsa dejanja se preverijo v bazi.
 
@@ -871,7 +899,7 @@ Predlog: »Primerno za nadaljnjo uporabo« — razlogi … »Predlog temelji na 
 
 | Področje              | Spremembe                                                                                                                                                                                                                                                                                                                                                        |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Poti (strani)         | `/app/[org]/prijave`, `/app/[org]/prijave/[id]`, `/app/[org]/eposta`, `/app/[org]/znanje`, `/app/[org]/modeli`, `/app/[org]/analitika`, `/app/[org]/deli`, `/app/moje-delo` (nadzorna plošča), javni `/p/[token]` in `/sledenje/[token]`                                                                                                                         |
+| Poti (strani)         | `/app/[org]/prijave`, `/app/[org]/stranke`, `/app/[org]/stranke/[id]`, `/app/[org]/prijave/[id]`, `/app/[org]/eposta`, `/app/[org]/znanje`, `/app/[org]/modeli`, `/app/[org]/analitika`, `/app/[org]/deli`, `/app/moje-delo` (nadzorna plošča), javni `/p/[token]` in `/sledenje/[token]`                                                                        |
 | Strežniška dejanja    | oddaja in dopolnitev prijave, triaža, povezovanje z nalogo, uvoz e-pošte, potrditev predlogov, koraki, deli, čas, garancije, vprašanja, vsebine znanja, nastavitve SLA in pravil                                                                                                                                                                                 |
 | Funkcije v bazi (RPC) | `submit_fault_report`, `submit_public_fault_report` (prek žetona), `transition_fault_report`, `link_fault_report`, `detect_similar_faults`, `import_email_message`, `match_email_message`, `accept_email_suggestion`, `assign_service_request`, `evaluate_priority`, `complete_task_step`, `record_part_usage`, `search_everything`, `refresh_reliability_views` |
 | Poti za datoteke      | uvoz `.eml`/`.msg` (strežniška obdelava), izvozi `/api/izvoz/...` (Excel, PDF), tisk nalepk QR (PDF)                                                                                                                                                                                                                                                             |
@@ -896,10 +924,9 @@ Razširitvi baze: `pg_trgm`, `unaccent` (iskanje), `pg_cron` (opomniki).
 4. **Prioriteta:** `urgent` → P2, `normal` → P3.
 5. **Zgodovina za analitiko:** obstoječe izvedbe štejejo kot servisni obiski; brez podatkov o delih in času so v
    analitiki označene »brez podatkov o stroških« in ne vplivajo na kazalnike stroškov.
-6. **Zunanji serviserji:** obstoječe dodelitve ostanejo; ko servisno podjetje dobi pogodbo s stranko, lahko vodja
-   servisa njihove naloge prenese na serviserje podjetja.
-7. **Servisno podjetje in stranke:** obstoječe organizacije vrste `service_provider` postanejo servisna podjetja;
-   pogodbe se ustvarijo ročno (z vašim potrdilom za vsako stranko).
+6. **Zunanji serviserji:** obstoječe dodelitve ostanejo in se uporabljajo za podizvajalce.
+7. **Stranke:** obstoječa oprema ostane brez stranke (oprema organizacije). Podjetje stranke vnese ročno ali z uvozom
+   CSV (nov stolpec »stranka« v obstoječem formatu uvoza opreme) in jim dodeli nameščeno opremo.
 8. **Dokumenti:** obstoječi dokumenti ostanejo; nove vrste datotek se dodajo k obstoječemu vedru z ločeno omejitvijo
    velikosti za video.
 9. **Postopek uvedbe vsake faze:** migracija na testni bazi → testi baze in e2e → uveljavitev v produkciji z vašim
@@ -926,7 +953,8 @@ priprave vsebin, pravnih pregledov in čakanja na odločitve.
 - M1 v celoti: obrazec, številke primerov, statusi, fotografije in video, sledenje, dopolnitve, ocena, podvojene in
   ponavljajoče se okvare, koda QR in tisk nalepk, izvoz seznama prijav v Excel.
 - Šifrant proizvajalcev, modelov, serij in kategorij okvar; povezovanje obstoječe opreme.
-- Vloga končnega uporabnika v organizaciji stranke (brez servisnega podjetja).
+- Osebje strank prijavlja okvare brez računa prek kode QR in spletnega obrazca; računi končnih uporabnikov strank
+  sledijo v fazi 3.
 - **Učinek:** krajši čas do prijave, popolnejši podatki že ob prijavi. **Tveganje:** srednje za javni obrazec QR
   (zloraba) — zaščita s Turnstile in omejitvami. **Odvisnosti:** faza 0; za potrditve po e-pošti nastavljeno pošiljanje.
 
@@ -937,13 +965,14 @@ priprave vsebin, pravnih pregledov in čakanja na odločitve.
 - **Učinek:** celotna komunikacija na enem mestu. **Tveganje:** nizko (brez povezave z nabiralnikom). **Odvisnosti:**
   faza 1 (številke primerov).
 
-### Faza 3 — Servisno podjetje, stranke in vloge (4–5 tednov)
+### Faza 3 — Stranke, nameščena oprema in vloge (3–4 tedne)
 
-- M3: pogodbeni dostop, stranke, ki jih vodi podjetje, podatki o strankah, vloge serviser, produktni vodja,
-  vodja servisa, omejitev po lokaciji; razširitev pravil RLS in testov dovoljenj.
-- **Učinek:** serviserji delajo brez povabila za vsak zahtevek. **Tveganje:** srednje (dovoljenja) — zmanjšano z
-  razširitvijo obstoječega varnostnega pregleda baze (navzkrižni dostop med organizacijami). **Odvisnosti:** potrditev
-  predpostavke P4.
+- M3: stranke in kontaktne osebe, nameščena oprema in lokacije pri strankah, uvoz strank, stran stranke, vloge
+  serviser, produktni vodja, vodja servisa in končni uporabnik stranke, omejitev po lokaciji; razširitev pravil RLS in
+  testov dovoljenj.
+- **Učinek:** podjetje vodi vso nameščeno opremo in servis vseh strank na enem mestu; serviserji delajo brez povabila
+  za vsak zahtevek. **Tveganje:** srednje (dostop osebja strank) — zmanjšano z razširitvijo obstoječega varnostnega
+  pregleda baze (osebje ene stranke ne vidi podatkov druge). **Odvisnosti:** faza 1.
 
 ### Faza 4 — Hitrejši tok, deli in iskanje (5–6 tednov)
 
@@ -1000,13 +1029,13 @@ Pilot ob vsaki fazi: vklop pri pilotni stranki 2–4 tedne pred splošnim vklopo
 
 **Udeleženci**
 
-| Skupina                                                                     | Število | Vloga v validaciji                                          |
-| --------------------------------------------------------------------------- | ------- | ----------------------------------------------------------- |
-| Serviserji                                                                  | 3–5     | razgovori, testi korakov, e-pošte, nadzorne plošče, navodil |
-| Končni uporabniki (npr. fizioterapevti, medicinske sestre, tehnično osebje) | 5–8     | prijava okvare prek kode QR in telefona, sledenje           |
-| Vodja servisa                                                               | 1–2     | prioritete, dodelitev, KPI, nastavitve                      |
-| Produktni vodja                                                             | 1       | šifrant modelov, znane napake, vsebine, analitika           |
-| Pilotne stranke                                                             | 1–2     | uvedba v realnem okolju                                     |
+| Skupina                                                                                  | Število | Vloga v validaciji                                                                   |
+| ---------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------ |
+| Serviserji                                                                               | 3–5     | razgovori, testi korakov, e-pošte, nadzorne plošče, navodil                          |
+| Končni uporabniki (npr. fizioterapevti, medicinske sestre, tehnično osebje)              | 5–8     | prijava okvare prek kode QR in telefona, sledenje                                    |
+| Vodja servisa                                                                            | 1–2     | prioritete, dodelitev, KPI, nastavitve                                               |
+| Produktni vodja ali vodja prodaje                                                        | 1–2     | šifrant modelov, znane napake, vsebine, analitika, oznake modelov za izbor izdelkov  |
+| Pilotne stranke: podjetja, ki uvažajo izdelke na podlagi razpisov in imajo lasten servis | 1–2     | uvedba v realnem okolju; pri vsakem tudi 1–2 njegovi stranki za prijave prek kode QR |
 
 **Postopek**
 
@@ -1028,20 +1057,20 @@ Pilot ob vsaki fazi: vklop pri pilotni stranki 2–4 tedne pred splošnim vklopo
 
 Ciljne vrednosti so predlogi; potrdimo jih po izhodiščni meritvi v fazi 0.
 
-| KPI                             | Definicija                                                                                               | Vir                | Predlagan cilj (12 mesecev) |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------ | --------------------------- |
-| Čas od prijave do prvega odziva | mediana od oddaje prijave do prve spremembe statusa ali sporočila servisa                                | prijave, časovnica | −50 %                       |
-| Čas od prijave do popravila     | mediana in 90. percentil od prijave do izvedbe                                                           | prijave, izvedbe   | −30 %                       |
-| Delež primerov v roku odziva    | primeri z odzivom pred iztekom roka / vsi primeri                                                        | naloge (SLA)       | ≥ 90 %                      |
-| Ponavljajoče se okvare          | potrjene okvare iste naprave in kategorije v 90 dneh po popravilu / vse potrjene okvare                  | prijave            | −25 %                       |
-| Popravilo ob prvem obisku       | izvedbe brez ponovnega obiska za isto okvaro / vse izvedbe                                               | izvedbe            | +15 odstotnih točk          |
-| Čas izpolnjevanja prijave       | mediana časa od odprtja do oddaje obrazca                                                                | prijave            | ≤ 3 min                     |
-| Povezana e-pošta                | delež uvoženih servisnih sporočil, povezanih z nalogo ali napravo                                        | e-pošta            | ≥ 90 %                      |
-| Uporaba pomoči                  | delež nalog, pri katerih je bila odprta vsaj ena vsebina iz knjižnice ali znana napaka                   | znanje             | ≥ 50 % pri popravilih       |
-| Koristnost vsebin               | povprečna ocena koristnosti                                                                              | ocene vsebin       | ≥ 4 / 5                     |
-| Strošek vzdrževanja na napravo  | (deli + delo) na napravo na leto, po kategoriji                                                          | deli, čas          | −10 %                       |
-| Odločitve o nakupu s podatki    | delež nakupov, pri katerih je bila pred odločitvijo pregledana analitika modela (zabeleženo v platformi) | analitika          | ≥ 70 %                      |
-| Zadovoljstvo uporabnikov        | povprečna ocena ob zaprtju primera                                                                       | ocene              | ≥ 4,3 / 5                   |
+| KPI                                   | Definicija                                                                                                                                          | Vir                       | Predlagan cilj (12 mesecev) |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | --------------------------- |
+| Čas od prijave do prvega odziva       | mediana od oddaje prijave do prve spremembe statusa ali sporočila servisa                                                                           | prijave, časovnica        | −50 %                       |
+| Čas od prijave do popravila           | mediana in 90. percentil od prijave do izvedbe                                                                                                      | prijave, izvedbe          | −30 %                       |
+| Delež primerov v roku odziva          | primeri z odzivom pred iztekom roka / vsi primeri                                                                                                   | naloge (SLA)              | ≥ 90 %                      |
+| Ponavljajoče se okvare                | potrjene okvare iste naprave in kategorije v 90 dneh po popravilu / vse potrjene okvare                                                             | prijave                   | −25 %                       |
+| Popravilo ob prvem obisku             | izvedbe brez ponovnega obiska za isto okvaro / vse izvedbe                                                                                          | izvedbe                   | +15 odstotnih točk          |
+| Čas izpolnjevanja prijave             | mediana časa od odprtja do oddaje obrazca                                                                                                           | prijave                   | ≤ 3 min                     |
+| Povezana e-pošta                      | delež uvoženih servisnih sporočil, povezanih z nalogo ali napravo                                                                                   | e-pošta                   | ≥ 90 %                      |
+| Uporaba pomoči                        | delež nalog, pri katerih je bila odprta vsaj ena vsebina iz knjižnice ali znana napaka                                                              | znanje                    | ≥ 50 % pri popravilih       |
+| Koristnost vsebin                     | povprečna ocena koristnosti                                                                                                                         | ocene vsebin              | ≥ 4 / 5                     |
+| Strošek vzdrževanja na napravo        | (deli + delo) na napravo na leto, po kategoriji                                                                                                     | deli, čas                 | −10 %                       |
+| Odločitve o izboru izdelkov s podatki | delež odločitev o uvozu ali ponudbi modela na razpisu, pri katerih je bila pred odločitvijo pregledana analitika modela (oznaka modela v platformi) | analitika, oznake modelov | ≥ 70 %                      |
+| Zadovoljstvo uporabnikov              | povprečna ocena ob zaprtju primera                                                                                                                  | ocene                     | ≥ 4,3 / 5                   |
 
 Kazalniki se prikazujejo na nadzorni plošči vodje servisa in v mesečnem izvozu (Excel, PDF).
 
@@ -1049,32 +1078,37 @@ Kazalniki se prikazujejo na nadzorni plošči vodje servisa in v mesečnem izvoz
 
 ## 15. Tveganja in ukrepi
 
-| Tveganje                                                | Verjetnost          | Učinek                        | Ukrep                                                                                                                                                  |
-| ------------------------------------------------------- | ------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Neenotni podatki o modelih (prosto besedilo)            | visoka              | analitika ni zanesljiva       | šifrant modelov v fazi 1, seznam nepovezane opreme, predlogi povezav                                                                                   |
-| Premalo podatkov za analitiko                           | visoka na začetku   | zavajajoči kazalniki          | minimalna velikost vzorca, napis »Premalo podatkov«                                                                                                    |
-| Zloraba javnega obrazca QR                              | srednja             | lažne prijave                 | Turnstile, omejitve, preklic žetona, triaža pred potrditvijo                                                                                           |
-| Osebni ali zdravstveni podatki v e-pošti in prijavah    | srednja             | kršitev varstva podatkov      | opozorila, rok hrambe, dostop po vlogah, izbris, pogodbe o obdelavi                                                                                    |
-| Velikost video datotek in omejitve paketa               | srednja             | nalaganje ne uspe ali stroški | ločena omejitev za video, stiskanje, zunanja storitev za video po potrebi                                                                              |
-| Avtorske pravice navodil proizvajalcev                  | srednja             | pravna tveganja               | polje »Vir in pravice uporabe«, privzeto samo interna raba                                                                                             |
-| Pravila dodelitve ne ustrezajo praksi                   | srednja             | slabša sprejetost             | nastavljiva pravila, ročna sprememba, pilot                                                                                                            |
-| Nizka uporaba kode QR                                   | srednja             | manj prijav prek QR           | vidne nalepke, kratko navodilo na nalepki, usposabljanje                                                                                               |
-| Pogostejši opomniki na paketu Vercel Hobby              | gotovo              | opomniki samo enkrat na dan   | `pg_cron` v Supabase ali višji paket Vercel                                                                                                            |
-| Ponudnik e-pošte še ni izbran                           | gotovo              | ni samodejnega prejema        | ročni uvoz v fazi 2, povezava v fazi 8                                                                                                                 |
-| Obveznosti ob resnih zapletih z medicinskimi pripomočki | nizka, resen učinek | pravna in varnostna tveganja  | ob »nevarna uporaba« opozorilo, da je treba ravnati po postopku ustanove in zakonodaji o medicinskih pripomočkih; platforma tega postopka ne nadomešča |
-| Obseg se med razvojem širi                              | srednja             | zamude                        | faze z jasnimi merili, nove zahteve v naslednjo fazo                                                                                                   |
+| Tveganje                                                                      | Verjetnost          | Učinek                         | Ukrep                                                                                                                                                  |
+| ----------------------------------------------------------------------------- | ------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Neenotni podatki o modelih (prosto besedilo)                                  | visoka              | analitika ni zanesljiva        | šifrant modelov v fazi 1, seznam nepovezane opreme, predlogi povezav                                                                                   |
+| Premalo podatkov za analitiko                                                 | visoka na začetku   | zavajajoči kazalniki           | minimalna velikost vzorca, napis »Premalo podatkov«                                                                                                    |
+| Zloraba javnega obrazca QR                                                    | srednja             | lažne prijave                  | Turnstile, omejitve, preklic žetona, triaža pred potrditvijo                                                                                           |
+| Osebni ali zdravstveni podatki v e-pošti in prijavah, neomejena hramba prijav | srednja             | kršitev varstva podatkov       | opozorila, anonimizacija kontaktnih podatkov po dogovorjenem obdobju, dostop po vlogah, pogodbe o obdelavi                                             |
+| Velikost video datotek in omejitve paketa                                     | srednja             | nalaganje ne uspe ali stroški  | ločena omejitev za video, stiskanje, zunanja storitev za video po potrebi                                                                              |
+| Avtorske pravice navodil proizvajalcev                                        | srednja             | pravna tveganja                | polje »Vir in pravice uporabe«, privzeto samo interna raba                                                                                             |
+| Pravila dodelitve ne ustrezajo praksi                                         | srednja             | slabša sprejetost              | nastavljiva pravila, ročna sprememba, pilot                                                                                                            |
+| Nizka uporaba kode QR                                                         | srednja             | manj prijav prek QR            | vidne nalepke, kratko navodilo na nalepki, usposabljanje                                                                                               |
+| Pogostejši opomniki na paketu Vercel Hobby                                    | gotovo              | opomniki samo enkrat na dan    | `pg_cron` v Supabase ali višji paket Vercel                                                                                                            |
+| Povezava z nabiralnikom še ni izbrana                                         | gotovo              | ni samodejnega prejema e-pošte | ročni uvoz v fazi 2, povezava v fazi 8                                                                                                                 |
+| Obveznosti ob resnih zapletih z medicinskimi pripomočki                       | nizka, resen učinek | pravna in varnostna tveganja   | ob »nevarna uporaba« opozorilo, da je treba ravnati po postopku ustanove in zakonodaji o medicinskih pripomočkih; platforma tega postopka ne nadomešča |
+| Obseg se med razvojem širi                                                    | srednja             | zamude                         | faze z jasnimi merili, nove zahteve v naslednjo fazo                                                                                                   |
 
 ---
 
 ## 16. Odločitve, ki jih potrebujem pred začetkom
 
-1. **Poslovni model (P4):** ali platformo uporablja servisno podjetje za svoje stranke (predlog načrta), samo
-   zdravstvene ustanove z lastnim servisom ali oboje?
-2. **Pilotna stranka** za faze 1–2 in kontaktne osebe za razgovore (serviserji, končni uporabniki).
-3. **Zagon obstoječega pilota** (faza 0): dovoljenje za uveljavitev migracij v produkciji po `docs/pilot-runbook.md`.
-4. **Pošiljanje e-pošte** za potrditve prijav: domena za pošiljanje (Resend je pripravljen) ali zaenkrat samo obvestila
-   v aplikaciji.
-5. **Roki odziva** po prioritetah (P1–P4) in delovni čas servisa.
-6. **Rok hrambe** prijav, e-pošte in fotografij (s pravnim svetovalcem).
-7. **Vrstni red faz:** ali potrjujete predlagani vrstni red (1 → 2 → 3 → 4 …) ali želite fazo 3 (servisno podjetje)
-   pred fazo 2.
+Odgovorjeno 29. 11. 2026: poslovni model (P4), pilotne stranke (P9), domena za pošiljanje (P10), hramba prijav (P11).
+
+Odprto:
+
+1. **Imena pilotnih podjetij** in kontaktne osebe za razgovore (serviserji, vodja servisa, produktni vodja, osebje
+   1–2 njihovih strank).
+2. **Uveljavitev migracij v produkciji** (faza 0) po `docs/pilot-runbook.md`: zaženete jih sami ali to naredim jaz z
+   vašim dovoljenjem.
+3. **Ponudnik pošiljanja e-pošte** z vaše domene (npr. Resend ali drug ponudnik SMTP, ki je nastavljen v Supabase).
+4. **Roki odziva** po prioritetah (P1–P4) in delovni čas servisa.
+5. **Obdobje anonimizacije** kontaktnih podatkov prijaviteljev ter rok hrambe e-pošte in dokumentov (s pravnim
+   svetovalcem).
+6. **Modul razpisov:** ali naj pripravim ločen načrt za iskanje izdelkov na podlagi razpisov (P12).
+7. **Vrstni red faz:** ali potrjujete predlagani vrstni red (1 → 2 → 3 → 4 …) ali želite fazo 3 (stranke in
+   nameščena oprema) pred fazo 2.
